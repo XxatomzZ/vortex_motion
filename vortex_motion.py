@@ -2,21 +2,22 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 
-# Simulation settings
-dt = 0.01
-steps = 1000
-annihilation_distance = 0.02  # threshold for vortex-antivortex annihilation
-trail_length = 100  # number of steps to show in trail
+# simulation settings
+dt = 0.01                               # size of time step
+steps = 1000                            # no. time steps
+annihilation_distance = 0.02            # threshold for vortex-antivortex annihilation
+trail_length = 100                      # number of steps to show in trail
 
-# Initialize vortices: [x, y], circulation (+1 or -1)
+# initialize vortices: [x, y], circulation (+1 or -1)
 positions = np.array([[0.3, 0.5], [0.7, 0.5], [0.5, 0.7], [0.5, 0.3]])
 circulations = np.array([1, -1, 1, -1])
 
-# Store trajectory history
+# store history
 trajectory = [positions.copy()]
 circulation_history = [circulations.copy()]
 
-
+## simulate vortex motion
+# function to calculate velocity of vortex at a given time
 def vortex_velocity(i, positions, circulations):
     vi = np.zeros(2)
     for j in range(len(positions)):
@@ -29,17 +30,17 @@ def vortex_velocity(i, positions, circulations):
             vi += circulations[j] * perp / r_squared
     return vi / (2 * np.pi)
 
-
+# simulate vortex movement
 for _ in range(steps):
     new_positions = positions.copy()
     alive_indices = list(range(len(positions)))
 
-    # Update positions
+    # update positions of vortices
     for i in alive_indices:
         v = vortex_velocity(i, positions, circulations)
         new_positions[i] += dt * v
 
-    # Check for annihilations
+    # check for annihilations
     to_remove = set()
     for i in range(len(new_positions)):
         for j in range(i + 1, len(new_positions)):
@@ -55,7 +56,7 @@ for _ in range(steps):
     trajectory.append(positions.copy())
     circulation_history.append(circulations.copy())
 
-# Convert trajectory history to consistent array
+# convert trajectory history to consistent array
 max_vortices = max(len(p) for p in trajectory)
 filled_trajectory = np.full((steps + 1, max_vortices, 2), np.nan)
 filled_circulations = np.full((steps + 1, max_vortices), np.nan)
@@ -64,7 +65,8 @@ for t in range(steps + 1):
     filled_trajectory[t, :n] = trajectory[t]
     filled_circulations[t, :n] = circulation_history[t]
 
-# Create the animation
+
+## create the animation
 fig, ax = plt.subplots()
 ax.set_xlim(0, 1)
 ax.set_ylim(0, 1)
@@ -84,7 +86,7 @@ def update(frame):
     scat.set_offsets(pos)
     scat.set_color(colors)
 
-    # Update trails
+    # update trails
     for i, line in enumerate(trail_lines):
         if i >= len(pos):
             line.set_data([], [])
@@ -102,7 +104,7 @@ def update(frame):
 
 
 ani = animation.FuncAnimation(fig, update, frames=steps + 1, interval=20, blit=True)
-plt.close(fig)  # Prevent static image display in notebook
+plt.close(fig)  # prevent static image display in notebook
 
 ani
 
